@@ -284,3 +284,38 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .aaroh-venture-card { transition:none; }
 }
+
+
+/* 2027 Self Tracker — card and accessible enquiry dialog */
+.portrait-frame { border-radius:18px !important; overflow:hidden; }
+.self-tracker-art { display:grid; place-items:center; padding:clamp(18px,3vw,30px); background:radial-gradient(circle at 80% 15%,#8b68ff30,transparent 42%),linear-gradient(145deg,#17182b,#101321 70%,#21172c); }
+.tracker-dashboard-preview { width:min(100%,420px); padding:clamp(17px,3vw,25px); border:1px solid #ffffff22; border-radius:13px; background:linear-gradient(145deg,#20243aee,#111522f2); box-shadow:0 20px 45px #0007; color:#fff; }
+.tracker-dashboard-header,.tracker-dashboard-footer,.tracker-dashboard-stats { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.tracker-dashboard-header { color:#b8bdd0; font-size:9px; letter-spacing:.12em; }
+.tracker-live-dot { color:#b6ff65; }
+.tracker-dashboard-title { margin:25px 0 20px; }
+.tracker-dashboard-title>span { color:#aeb3c7; font-size:9px; letter-spacing:.16em; }
+.tracker-dashboard-title h3 { margin:9px 0 0; font:800 clamp(29px,5vw,45px)/.98 var(--display); letter-spacing:-.06em; }
+.tracker-dashboard-title h3 em { color:#c5a6ff; font-family:var(--serif-display); }
+.tracker-dashboard-stats { padding:15px 0; border-top:1px solid #ffffff18; border-bottom:1px solid #ffffff18; }
+.tracker-dashboard-stats div { display:grid; gap:4px; }
+.tracker-dashboard-stats strong { font:700 23px var(--display); }
+.tracker-dashboard-stats small,.tracker-dashboard-footer { color:#9da3b8; font-size:8px; letter-spacing:.14em; }
+.tracker-dashboard-footer { padding-top:15px; color:#c5a6ff; }
+.tracker-product-pricing { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:18px 0 12px; }
+.tracker-original-price { color:#85899c; text-decoration:line-through; font-size:14px; }
+.tracker-product-pricing strong { color:#fff; font:800 25px var(--display); }
+.tracker-discount { padding:5px 8px; border:1px solid #b6ff6545; border-radius:5px; color:#b6ff65; font-size:9px; font-weight:800; letter-spacing:.08em; }
+.tracker-open-btn { border:0; background:none; padding:0; cursor:pointer; font:inherit; }
+.tracker-dialog { width:min(92vw,510px); max-width:510px; padding:0; border:1px solid #ffffff24; border-radius:16px; color:#fff; background:#111321; box-shadow:0 28px 90px #000b; }
+.tracker-dialog::backdrop { background:#050610c9; backdrop-filter:blur(7px); }
+.tracker-dialog-panel { position:relative; padding:clamp(24px,5vw,38px); }
+.tracker-dialog-close { position:absolute; top:14px; right:16px; width:36px; height:36px; border:1px solid #ffffff22; border-radius:50%; background:#ffffff08; color:#fff; font-size:24px; cursor:pointer; }
+.tracker-dialog h2 { margin:14px 0 8px; font:800 clamp(27px,5vw,36px)/1.1 var(--display); }
+.tracker-dialog p,.tracker-dialog small { color:#a1a1aa; font-size:13px; line-height:1.7; }
+.tracker-dialog form { display:grid; gap:9px; margin:22px 0 14px; }
+.tracker-dialog label { color:#d8d9e2; font-size:12px; }
+.tracker-dialog input { width:100%; min-height:46px; padding:11px 13px; border:1px solid #ffffff24; border-radius:8px; outline:none; background:#090b15; color:#fff; font:inherit; }
+.tracker-dialog input:focus { border-color:#a98bff; box-shadow:0 0 0 3px #a98bff20; }
+.tracker-dialog form button { justify-content:center; margin-top:9px; }
+@media(max-width:520px){.tracker-dialog-panel{padding:25px 20px}.tracker-product-pricing{gap:8px}}
