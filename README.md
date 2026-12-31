@@ -21,9 +21,9 @@
 - The portrait image is not embedded in this package unless it was available in the uploaded files. Add it at `assets/images/jaysingh.webp`.
 
 
-## Latest structure cleanup
-- Projects contains only BizPulse and Personal Portfolio.
-- Ventures contains the AAROH umbrella and its venture directory: Velorán, AEC and Future Ventures.
-- Removed duplicate AAROH and Velorán project cards and the obsolete Brands filter.
-- Updated Projects copy and count to reflect the two remaining projects.
-- AAROH identity and venture cards participate in scroll reveal and subtle pointer effects.
+## Projects and ventures
+- Projects: BizPulse (in development), 2027 Self Tracker (Excel digital product), and Personal Portfolio.
+- Ventures: AAROH umbrella vision and its evolving directory, including Velorán and AEC.
+- Velorán is presented under Ventures rather than duplicated in Projects.
+- The Self Tracker enquiry button opens an email draft only. The website does not accept payments, verify payments, or automatically confirm or deliver orders.
+- Existing navy / pink / purple / blue visual direction and responsive effects are retained.
