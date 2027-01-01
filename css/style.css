@@ -3257,3 +3257,21 @@ body.tracker-modal-open { overflow: hidden; }
 }
 
 .tracker-download-btn[hidden] { display: none !important; }
+
+
+/* SELF TRACKER — EMAIL ACCOUNT AND ORDER HISTORY */
+.tracker-account { display:grid; gap:12px; }
+.tracker-account [hidden], .tracker-login-form[hidden] { display:none !important; }
+.tracker-orders { display:grid; gap:12px; margin-top:8px; }
+.tracker-order-card { display:grid; gap:10px; padding:16px; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(255,255,255,.035); }
+.tracker-order-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.tracker-order-heading strong { color:#f7f4ff; font:700 14px "Manrope",sans-serif; }
+.tracker-order-status { padding:6px 9px; border-radius:999px; font-size:9px; font-weight:800; letter-spacing:.1em; }
+.tracker-order-status.approved { color:#a9edb7; background:rgba(75,190,110,.12); }
+.tracker-order-status.pending { color:#f2d99a; background:rgba(230,180,70,.12); }
+.tracker-order-status.rejected { color:#ff9b9b; background:rgba(255,90,90,.12); }
+.tracker-order-meta,.tracker-order-note { margin:0; color:#a7a9b7; font-size:12px; line-height:1.6; }
+.tracker-order-note.is-pending { color:#e7d6a5; }
+.tracker-order-note.is-error { color:#ff9b9b; }
+.tracker-order-card .tracker-download-btn { margin-top:2px; }
+.tracker-logout-btn { justify-self:start; width:auto; padding:10px 16px; }
