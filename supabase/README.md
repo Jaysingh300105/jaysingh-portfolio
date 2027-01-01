@@ -1,45 +1,76 @@
-# Supabase Tracker Order Check Function
+# Supabase Tracker Backend
 
-The Self Tracker website checks a purchase using the same email address and UPI UTR / transaction ID entered at checkout. No OTP or Supabase Auth login is used.
+This directory contains the version-controlled backend for the portfolio's Self Tracker order and download flow.
 
-## Deploy
+## Project
 
-Function source:
+- Supabase project ref: `trdiizpdmrdubwvxbjuk`
+- Region: Singapore
+- Database schema: `public.tracker_orders`
+- Private Storage bucket: `Tracker Files`
+- Workbook object: `2027 TRACKER.xlsx` (upload separately; binary file is not stored in this repository)
 
-`supabase/functions/tracker-account/index.ts`
+## Edge Functions
 
-From the repository root, deploy to project `trdiizpdmrdubwvxbjuk`:
+| Function | Source | Deployed version audited | Purpose |
+|---|---|---:|---|
+| `submit-tracker-order` | `functions/submit-tracker-order/index.ts` | 4 | Validates customer details and UTR, creates a pending order, stores only a SHA-256 download-token hash |
+| `tracker-account` | `functions/tracker-account/index.ts` | 3 | Checks an order using email + UTR and issues a fresh download credential after approval |
+| `download-tracker` | `functions/download-tracker/index.ts` | 4 | Validates order ID + token hash and returns a 5-minute signed Storage URL |
+| `check-tracker-order` | `functions/check-tracker-order/index.ts` | 1 | Legacy order-ID + email status endpoint; current frontend audit did not find a call to it |
+
+All four function sources have been copied from the currently deployed Supabase project into this repository. Re-check the deployed version and source before deploying changes.
+
+## Database migration
+
+The migration in `migrations/` reconstructs the audited `tracker_orders` table and the private `Tracker Files` bucket configuration.
+
+The audited table has:
+- `id uuid primary key default gen_random_uuid()`
+- `customer_name text not null`
+- `customer_email text not null`
+- `utr_number text not null unique`
+- `amount integer not null default 149`
+- `payment_status text not null default 'pending'`, constrained to `pending`, `approved`, or `rejected`
+- `created_at timestamptz not null default now()`
+- `download_token_hash text` (nullable)
+
+RLS is enabled. The audited live table had no RLS policies and no direct grants to `anon` or `authenticated`; table access is performed by the Edge Functions through the server-side service role. Do not add public policies without a separate security review.
+
+The migration recreates the bucket as private but does not contain or upload the workbook. Upload `2027 TRACKER.xlsx` separately through the Supabase Storage dashboard or a controlled deployment process.
+
+**Important:** This migration is a reconstruction of the schema observed during the audit, not a production change. Review it against the target project before running it. Existing production data is not included in migrations.
+
+## Deploying functions
+
+Deploy an individual function from the repository root:
 
 ```bash
-supabase functions deploy tracker-account --project-ref trdiizpdmrdubwvxbjuk
+npx supabase functions deploy tracker-account --project-ref trdiizpdmrdubwvxbjuk
+npx supabase functions deploy submit-tracker-order --project-ref trdiizpdmrdubwvxbjuk
+npx supabase functions deploy download-tracker --project-ref trdiizpdmrdubwvxbjuk
+npx supabase functions deploy check-tracker-order --project-ref trdiizpdmrdubwvxbjuk
 ```
 
-The Edge Function uses the standard server-side secrets:
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+Before deployment:
+1. Confirm the target project ref.
+2. Review the diff and current deployed function version.
+3. Confirm required Supabase secrets are configured.
+4. Test in a non-production project where possible.
+5. Deploy one function at a time and verify its behaviour.
 
-Never expose or commit the service-role key in frontend code or this repository.
+The current GitHub Actions workflow deploys only `tracker-account`. Do not assume the other three functions deploy automatically.
 
-## Function security setting
+## Security notes
 
-In Supabase Dashboard → Edge Functions → `tracker-account`, turn **Verify JWT** OFF. This endpoint does not use OTP/Auth; it checks the exact combination of purchase email and UTR against the order record. Keep the service-role key only in the Edge Function environment.
+- Never commit `SUPABASE_SERVICE_ROLE_KEY`, access tokens, customer records, UTRs, or the workbook.
+- Keep the Storage bucket private.
+- The functions use the publishable key for request authentication and the server-side service role for privileged database/storage operations.
+- `tracker-account` has JWT verification disabled because this flow does not use Supabase Auth; it validates the email + UTR pair itself. Treat UTRs as private payment references.
+- `download-tracker` validates a high-entropy token hash and creates a signed URL that expires after 300 seconds.
+- The legacy `check-tracker-order` endpoint accepts order ID + email and returns order status metadata. Keep it only if a client still needs it; remove/decommission only after confirming no deployed client depends on it.
+- The audit found Supabase Auth leaked-password protection disabled. Enable it in the Supabase Auth security settings if password-based Auth is used; this tracker flow currently does not use OTP/Auth login.
 
-Anyone who obtains both the customer's email and UTR may be able to check that order and retrieve its approved download. Treat UTR values as private payment references; do not publish them.
+## Audit boundary
 
-## Expected database schema
-
-The function expects `public.tracker_orders` to contain:
-- `id` (UUID)
-- `customer_name`
-- `customer_email`
-- `utr_number`
-- `amount`
-- `payment_status`
-- `created_at`
-- `download_token_hash`
-
-The function returns a fresh download credential only when the matching order's payment status is `approved`. The existing `download-tracker` function still validates the token and creates a short-lived signed URL.
-
-## Payment review window
-
-The website displays a 24-hour countdown from `created_at` for pending orders. This is informational only. It does not automatically approve or reject payments; manual payment verification remains required.
+The source-control pass read deployed function sources and database metadata. It did not modify the live database, Storage objects, Edge Functions, or production secrets.
