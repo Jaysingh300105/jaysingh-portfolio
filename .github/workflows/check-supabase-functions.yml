@@ -29,3 +29,7 @@ jobs:
 
       - name: Check tracker frontend JavaScript syntax
         run: node --check js/main.js
+
+      - name: Validate GitHub Actions workflow syntax
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/*.yml
