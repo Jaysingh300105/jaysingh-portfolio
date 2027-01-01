@@ -26,7 +26,7 @@ Deno.serve(async (request) => {
     if (String(body.action || "") !== "check") return jsonResponse({ success:false, error:"Unsupported action." },400);
     const email = String(body.email || "").trim().toLowerCase();
     const utr = String(body.utr || "").trim();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || utr.length < 6 || utr.length > 80)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || utr.length < 6 || utr.length > 80)
       return jsonResponse({ success:false, error:"Enter the purchase email and valid UTR / transaction ID." },400);
     const admin = createClient(url,key,{ auth:{ persistSession:false, autoRefreshToken:false } });
     const { data: order, error } = await admin.from("tracker_orders")
