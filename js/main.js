@@ -486,10 +486,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (result.download_token) {
-          sessionStorage.setItem("selfTrackerOrder", JSON.stringify({
+          const savedCredential = JSON.stringify({
             order_id: result.order_id,
             download_token: result.download_token,
-          }));
+            saved_at: Date.now(),
+          });
+          // Keep the one-time download credential across browser restarts on this device.
+          try {
+            localStorage.setItem("selfTrackerOrder", savedCredential);
+          } catch {
+            // Fall back to the current tab if persistent storage is unavailable.
+            sessionStorage.setItem("selfTrackerOrder", savedCredential);
+          }
         }
 
         trackerFormStatus.textContent = "Order submitted. Payment verification is pending. Save your order ID: " + result.order_id;
@@ -546,7 +554,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (status === "approved") {
           let savedOrder = null;
-          try { savedOrder = JSON.parse(sessionStorage.getItem("selfTrackerOrder") || "null"); } catch { savedOrder = null; }
+          try {
+            const storedCredential =
+              localStorage.getItem("selfTrackerOrder") ||
+              sessionStorage.getItem("selfTrackerOrder");
+            savedOrder = JSON.parse(storedCredential || "null");
+          } catch {
+            savedOrder = null;
+          }
           if (!savedOrder || savedOrder.order_id !== payload.order_id || !savedOrder.download_token) {
             trackerStatusMessage.textContent += " The secure download credential is not available in this browser session. Please use the browser session used to place the order or contact support.";
             return;
@@ -562,6 +577,9 @@ document.addEventListener("DOMContentLoaded", () => {
             throw new Error(downloadResult.error || "Payment is approved, but the download link could not be created.");
           }
           trackerStatusMessage.textContent = "Payment approved. Your download is starting…";
+          // The signed download URL is ready; remove the reusable credential from this browser.
+          try { localStorage.removeItem("selfTrackerOrder"); } catch {}
+          try { sessionStorage.removeItem("selfTrackerOrder"); } catch {}
           window.location.assign(downloadResult.download_url);
         }
       } catch (error) {
