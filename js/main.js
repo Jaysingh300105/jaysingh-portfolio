@@ -401,6 +401,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const trackerFormStatus = $("#trackerFormStatus");
   const trackerSubmitBtn = $("#trackerSubmitBtn");
   const trackerCopyUpi = $("#trackerCopyUpi");
+  const trackerUpiQr = $("#trackerUpiQr");
+  const trackerPayBtn = $("#trackerPayBtn");
+  const trackerPaymentUri = "upi://pay?pa=9423272610%40ybl&am=149&cu=INR&tn=2027%20Self%20Tracker";
+
+  // The QR contains the same fixed ₹149 UPI payment request as the mobile deep link.
+  if (trackerUpiQr) {
+    trackerUpiQr.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(trackerPaymentUri);
+  }
+  if (trackerPayBtn) trackerPayBtn.href = trackerPaymentUri;
 
   const closeTrackerModal = () => {
     if (!trackerModal) return;
