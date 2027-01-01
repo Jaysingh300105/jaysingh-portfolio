@@ -29,57 +29,46 @@ h1, h2, h3, h4, .brand-mark, .nav-link span, .eyebrow {
 .eyebrow { font-weight: 800; letter-spacing: .17em; }
 p { text-wrap: pretty; }
 
-/* Always-visible three-line navigation control. */
-.menu-toggle {
-  display: inline-flex !important;
-  width: 42px;
-  height: 42px;
-  padding: 10px;
-  flex: 0 0 auto;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #151829;
-  color: #fff;
-  cursor: pointer;
-  transition: border-color .25s ease, background .25s ease, transform .25s ease;
-}
-.menu-toggle:hover { border-color: #8b68ff99; background: #201b35; transform: translateY(-2px); }
-.menu-toggle span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  margin: 0;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--pink), #a98bff);
-  transition: transform .25s ease, opacity .2s ease;
-}
-.menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
-.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
-.topbar { justify-content: flex-start; }
-.topbar-location { margin-right: auto; }
-.top-nav { margin-right: 4px; }
-
-/* Desktop sidebar can be tucked away with the same menu control. */
-@media (min-width: 801px) {
-  .sidebar { transition: transform .45s var(--motion-smooth), opacity .35s ease; }
-  .main-content { transition: margin-left .45s var(--motion-smooth), width .45s var(--motion-smooth); }
-  body.sidebar-collapsed .sidebar {
-    transform: translateX(calc(-100% - 30px));
-    opacity: 0;
-    pointer-events: none;
-  }
-  body.sidebar-collapsed .main-content { margin-left: 14px; }
-}
+/* Mobile navigation: keep the complete section list visible without a menu drawer. */
 @media (max-width: 800px) {
-  .topbar { justify-content: space-between; }
-  .top-nav { display: none !important; }
-  .menu-toggle { order: -1; }
+  .sidebar { display: none !important; }
+  .topbar {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .top-nav {
+    display: flex !important;
+    order: 2;
+    width: 100%;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 5px 0 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
+  .topbar-cta { margin-left: auto; }
 }
+
+.skip-link {
+  position: fixed;
+  z-index: 11000;
+  top: 12px;
+  left: 12px;
+  padding: 11px 16px;
+  border: 1px solid #ffffff35;
+  border-radius: 8px;
+  background: #171829;
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
 
 /* Larger portrait, layered depth and controlled 3D movement. */
 .hero-visual { min-height: 540px; perspective: 1200px; }
@@ -307,15 +296,3 @@ p { text-wrap: pretty; }
 .tracker-product-pricing strong { color:#fff; font:800 25px var(--display); }
 .tracker-discount { padding:5px 8px; border:1px solid #b6ff6545; border-radius:5px; color:#b6ff65; font-size:9px; font-weight:800; letter-spacing:.08em; }
 .tracker-open-btn { border:0; background:none; padding:0; cursor:pointer; font:inherit; }
-.tracker-dialog { width:min(92vw,510px); max-width:510px; padding:0; border:1px solid #ffffff24; border-radius:16px; color:#fff; background:#111321; box-shadow:0 28px 90px #000b; }
-.tracker-dialog::backdrop { background:#050610c9; backdrop-filter:blur(7px); }
-.tracker-dialog-panel { position:relative; padding:clamp(24px,5vw,38px); }
-.tracker-dialog-close { position:absolute; top:14px; right:16px; width:36px; height:36px; border:1px solid #ffffff22; border-radius:50%; background:#ffffff08; color:#fff; font-size:24px; cursor:pointer; }
-.tracker-dialog h2 { margin:14px 0 8px; font:800 clamp(27px,5vw,36px)/1.1 var(--display); }
-.tracker-dialog p,.tracker-dialog small { color:#a1a1aa; font-size:13px; line-height:1.7; }
-.tracker-dialog form { display:grid; gap:9px; margin:22px 0 14px; }
-.tracker-dialog label { color:#d8d9e2; font-size:12px; }
-.tracker-dialog input { width:100%; min-height:46px; padding:11px 13px; border:1px solid #ffffff24; border-radius:8px; outline:none; background:#090b15; color:#fff; font:inherit; }
-.tracker-dialog input:focus { border-color:#a98bff; box-shadow:0 0 0 3px #a98bff20; }
-.tracker-dialog form button { justify-content:center; margin-top:9px; }
-@media(max-width:520px){.tracker-dialog-panel{padding:25px 20px}.tracker-product-pricing{gap:8px}}

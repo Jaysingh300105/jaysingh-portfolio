@@ -1,0 +1,39 @@
+name: Portfolio quality checks
+
+on:
+  push:
+    branches:
+      - main
+      - "quality/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  source-audit:
+    name: HTML, assets and JavaScript checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Audit portfolio markup and local assets
+        run: python portfolio_tools.py check
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/main.js
+          node --check js/premium-effects.js
