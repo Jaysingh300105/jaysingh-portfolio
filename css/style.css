@@ -3203,3 +3203,30 @@ body.tracker-modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .tracker-modal, .tracker-modal-panel, .tracker-pay-btn, .tracker-submit-btn { transition: none; }
 }
+
+
+/* SELF TRACKER — UPI QR */
+.tracker-qr-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 17px 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+  text-align: center;
+}
+.tracker-upi-qr {
+  display: block;
+  width: 190px;
+  height: 190px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+.tracker-qr-caption {
+  color: #a7a9b7;
+  font-size: 11px;
+  line-height: 1.5;
+}
