@@ -256,38 +256,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // 6A. SELF TRACKER EMAIL ENQUIRY (no payment/order processing)
-  const trackerDialog = $("#trackerDialog");
-  const trackerOpenButton = $("#trackerBuyBtn");
-  const trackerCloseButton = $("#trackerDialogClose");
-  const trackerEnquiryForm = $("#trackerEnquiryForm");
-  if (trackerDialog && trackerOpenButton) trackerOpenButton.addEventListener("click", () => trackerDialog.showModal());
-  if (trackerDialog && trackerCloseButton) {
-    trackerCloseButton.addEventListener("click", () => trackerDialog.close());
-    trackerDialog.addEventListener("click", (event) => { if (event.target === trackerDialog) trackerDialog.close(); });
-  }
-  if (trackerEnquiryForm) {
-    trackerEnquiryForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const formData = new FormData(trackerEnquiryForm);
-      const customerName = String(formData.get("name") || "").trim();
-      const customerEmail = String(formData.get("email") || "").trim();
-      const subject = encodeURIComponent("2027 Self Tracker enquiry");
-      const body = encodeURIComponent(`Hello Jaysingh,
-
-I’m interested in the 2027 Self Tracker.
-
-Name: ${customerName}
-Email: ${customerEmail}
-Listed price: ₹149/-
-
-Please share the next steps.
-
-Thank you.`);
-      window.location.href = `mailto:jaysinghthakurofficial@gmail.com?subject=${subject}&body=${body}`;
-      trackerDialog.close();
-    });
-  }
-
   // 7. SCROLL REVEAL ANIMATIONS
   const revealTargets = $$(
     ".section-heading, .panel, .venture-band, .aaroh-identity, .aaroh-venture-card, .principle-grid > div, .contact-section",
