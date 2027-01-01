@@ -1876,7 +1876,7 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 
 
@@ -3166,11 +3166,12 @@ textarea:focus-visible {
    SELF TRACKER PURCHASE MODAL
    ========================================================= */
 body.tracker-modal-open { overflow: hidden; }
-.tracker-modal { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 22px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s ease; }
-.tracker-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-.tracker-modal-backdrop { position: absolute; inset: 0; background: rgba(4, 5, 12, .82); backdrop-filter: blur(12px); }
+dialog.tracker-modal { position: fixed; inset: 0; z-index: 10000; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 22px; border: 0; background: transparent; color: inherit; overflow: auto; place-items: center; opacity: 0; visibility: hidden; pointer-events: none; }
+dialog.tracker-modal:not([open]) { display: none; }
+dialog.tracker-modal[open] { display: grid; opacity: 1; visibility: visible; pointer-events: auto; }
+dialog.tracker-modal::backdrop { background: rgba(4, 5, 12, .82); backdrop-filter: blur(12px); }
 .tracker-modal-panel { position: relative; width: min(100%, 540px); max-height: min(90vh, 900px); overflow-y: auto; padding: clamp(24px, 5vw, 42px); border: 1px solid rgba(255,255,255,.13); border-radius: 22px; background: #11131d; color: #f7f7fb; box-shadow: 0 30px 100px rgba(0,0,0,.55); transform: translateY(16px) scale(.985); transition: transform .25s ease; }
-.tracker-modal.is-open .tracker-modal-panel { transform: translateY(0) scale(1); }
+.tracker-modal[open] .tracker-modal-panel { transform: translateY(0) scale(1); }
 .tracker-modal-close { position: absolute; top: 16px; right: 18px; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; background: rgba(255,255,255,.06); color: #fff; font-size: 25px; cursor: pointer; }
 .tracker-modal-panel h2 { margin: 12px 42px 8px 0; font: 700 clamp(28px, 5vw, 38px)/1.12 "Manrope", sans-serif; letter-spacing: -.04em; }
 .tracker-modal-panel h2 span { color: #c7a7ff; }
@@ -3195,13 +3196,13 @@ body.tracker-modal-open { overflow: hidden; }
 .tracker-form-status.is-success { color: #a9edb7; }
 .tracker-form-status.is-error { color: #ff9b9b; }
 @media (max-width: 560px) {
-  .tracker-modal { padding: 10px; align-items: end; }
+  dialog.tracker-modal { padding: 10px; place-items: end center; }
   .tracker-modal-panel { width: 100%; max-height: 94vh; padding: 25px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: 20px 20px 12px 12px; }
   .tracker-upi-row { align-items: flex-start; flex-direction: column; }
   .tracker-copy-btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tracker-modal, .tracker-modal-panel, .tracker-pay-btn, .tracker-submit-btn { transition: none; }
+  .tracker-modal-panel, .tracker-pay-btn, .tracker-submit-btn { transition: none; }
 }
 
 
