@@ -552,71 +552,71 @@ document.addEventListener("DOMContentLoaded", () => {
         trackerStatusMessage.textContent = "Order " + checkResult.order_id + " · ₹" + checkResult.amount + " · Status: " + status.toUpperCase() + ". " + (checkResult.message || "");
         trackerStatusMessage.classList.add(status === "approved" ? "is-success" : status === "rejected" ? "is-error" : "is-pending");
 
-        // Show a dedicated download action only after the server confirms approval.
-        const previousDownloadButton = $("#trackerDownloadBtn");
-        previousDownloadButton?.remove();
+        // Use the persistent button in the HTML so it remains in a predictable place.
+        const downloadButton = $("#trackerDownloadBtn");
+        if (downloadButton) {
+          downloadButton.hidden = status !== "approved";
 
-        if (status === "approved") {
-          let savedOrder = null;
-          try {
-            const storedCredential =
-              localStorage.getItem("selfTrackerOrder") ||
-              sessionStorage.getItem("selfTrackerOrder");
-            savedOrder = JSON.parse(storedCredential || "null");
-          } catch {
-            savedOrder = null;
-          }
-
-          const hasCredential =
-            savedOrder &&
-            savedOrder.order_id === payload.order_id &&
-            savedOrder.download_token;
-
-          const downloadButton = document.createElement("button");
-          downloadButton.type = "button";
-          downloadButton.id = "trackerDownloadBtn";
-          downloadButton.className = "tracker-submit-btn tracker-download-btn";
-          downloadButton.innerHTML = '<span aria-hidden="true">↓</span> Download Tracker';
-          trackerStatusMessage.insertAdjacentElement("afterend", downloadButton);
-
-          downloadButton.addEventListener("click", async () => {
-            if (!hasCredential) {
-              trackerStatusMessage.textContent =
-                "Payment is approved, but this browser does not have the secure download credential for this order. Secure recovery is required before the file can be downloaded.";
-              trackerStatusMessage.className = "tracker-form-status is-error";
-              return;
+          if (status === "approved") {
+            let savedOrder = null;
+            try {
+              const storedCredential =
+                localStorage.getItem("selfTrackerOrder") ||
+                sessionStorage.getItem("selfTrackerOrder");
+              savedOrder = JSON.parse(storedCredential || "null");
+            } catch {
+              savedOrder = null;
             }
 
-            downloadButton.disabled = true;
-            downloadButton.textContent = "Preparing download…";
-            try {
-              const downloadResponse = await fetch("https://trdiizpdmrdubwvxbjuk.supabase.co/functions/v1/download-tracker", {
-                method: "POST",
-                headers,
-                body: JSON.stringify({
-                  order_id: savedOrder.order_id,
-                  download_token: savedOrder.download_token,
-                }),
-              });
-              const downloadResult = await downloadResponse.json().catch(() => ({}));
-              if (!downloadResponse.ok || !downloadResult.success || !downloadResult.download_url) {
-                throw new Error(downloadResult.error || "The download link could not be created. Please try again.");
+            const hasCredential =
+              savedOrder &&
+              savedOrder.order_id === payload.order_id &&
+              savedOrder.download_token;
+
+            downloadButton.onclick = async () => {
+              if (!hasCredential) {
+                trackerStatusMessage.textContent =
+                  "Payment is approved, but this browser does not have the secure download credential for this order. Secure recovery is required before the file can be downloaded.";
+                trackerStatusMessage.className = "tracker-form-status is-error";
+                return;
               }
 
-              try { localStorage.removeItem("selfTrackerOrder"); } catch {}
-              try { sessionStorage.removeItem("selfTrackerOrder"); } catch {}
-              window.location.assign(downloadResult.download_url);
-            } catch (downloadError) {
-              trackerStatusMessage.textContent = downloadError.message || "Download failed. Please try again.";
-              trackerStatusMessage.className = "tracker-form-status is-error";
-              downloadButton.disabled = false;
-              downloadButton.innerHTML = '<span aria-hidden="true">↓</span> Download Tracker';
-            }
-          });
+              downloadButton.disabled = true;
+              downloadButton.textContent = "Preparing download…";
+              try {
+                const downloadResponse = await fetch("https://trdiizpdmrdubwvxbjuk.supabase.co/functions/v1/download-tracker", {
+                  method: "POST",
+                  headers,
+                  body: JSON.stringify({
+                    order_id: savedOrder.order_id,
+                    download_token: savedOrder.download_token,
+                  }),
+                });
+                const downloadResult = await downloadResponse.json().catch(() => ({}));
+                if (!downloadResponse.ok || !downloadResult.success || !downloadResult.download_url) {
+                  throw new Error(downloadResult.error || "The download link could not be created. Please try again.");
+                }
 
-          if (!hasCredential) {
-            downloadButton.classList.add("needs-recovery");
-            downloadButton.setAttribute("aria-describedby", "trackerStatusMessage");
+                try { localStorage.removeItem("selfTrackerOrder"); } catch {}
+                try { sessionStorage.removeItem("selfTrackerOrder"); } catch {}
+                window.location.assign(downloadResult.download_url);
+              } catch (downloadError) {
+                trackerStatusMessage.textContent = downloadError.message || "Download failed. Please try again.";
+                trackerStatusMessage.className = "tracker-form-status is-error";
+                downloadButton.disabled = false;
+                downloadButton.innerHTML = '<span aria-hidden="true">↓</span> Download Tracker';
+              }
+            };
+
+            downloadButton.disabled = false;
+            downloadButton.innerHTML = '<span aria-hidden="true">↓</span> Download Tracker';
+            if (!hasCredential) {
+              downloadButton.classList.add("needs-recovery");
+              downloadButton.setAttribute("aria-describedby", "trackerStatusMessage");
+            } else {
+              downloadButton.classList.remove("needs-recovery");
+              downloadButton.removeAttribute("aria-describedby");
+            }
           }
         }
       } catch (error) {
