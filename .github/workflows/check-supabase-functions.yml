@@ -1,0 +1,35 @@
+name: Check Supabase Edge Functions and tracker frontend
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/**"
+      - "js/main.js"
+      - ".github/workflows/check-supabase-functions.yml"
+  workflow_dispatch:
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/submit-tracker-order/index.ts
+          deno check supabase/functions/tracker-account/index.ts
+          deno check supabase/functions/download-tracker/index.ts
+          deno check supabase/functions/check-tracker-order/index.ts
+
+      - name: Check tracker frontend JavaScript syntax
+        run: node --check js/main.js
+
+      - name: Validate GitHub Actions workflow syntax
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/*.yml

@@ -485,21 +485,6 @@ document.addEventListener("DOMContentLoaded", () => {
           throw new Error(result.error || result.message || "Order could not be submitted. Please check your details and try again.");
         }
 
-        if (result.download_token) {
-          const savedCredential = JSON.stringify({
-            order_id: result.order_id,
-            download_token: result.download_token,
-            saved_at: Date.now(),
-          });
-          // Keep the one-time download credential across browser restarts on this device.
-          try {
-            localStorage.setItem("selfTrackerOrder", savedCredential);
-          } catch {
-            // Fall back to the current tab if persistent storage is unavailable.
-            sessionStorage.setItem("selfTrackerOrder", savedCredential);
-          }
-        }
-
         trackerFormStatus.textContent = "Order submitted successfully. Payment verification is pending. Use the same email and UTR below to check approval and download your file.";
         trackerFormStatus.classList.add("is-success");
         trackerOrderForm.reset();
