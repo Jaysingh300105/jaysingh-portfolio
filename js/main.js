@@ -500,7 +500,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        trackerFormStatus.textContent = "Order submitted successfully. Payment verification is pending. Sign in below with this same email to track approval and download your file.";
+        trackerFormStatus.textContent = "Order submitted successfully. Payment verification is pending. Use the same email and UTR below to check approval and download your file.";
         trackerFormStatus.classList.add("is-success");
         trackerOrderForm.reset();
       } catch (error) {
@@ -514,17 +514,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  // SELF TRACKER — EMAIL OTP ACCOUNT, ORDER HISTORY AND SECURE DOWNLOAD
+  // SELF TRACKER — EMAIL + UTR STATUS CHECK, NO OTP
   const trackerLoginForm = $("#trackerLoginForm");
-  const trackerOtpForm = $("#trackerOtpForm");
   const trackerAccountMessage = $("#trackerAccountMessage");
   const trackerOrders = $("#trackerOrders");
-  const trackerSendOtpBtn = $("#trackerSendOtpBtn");
-  const trackerVerifyOtpBtn = $("#trackerVerifyOtpBtn");
-  const trackerLogoutBtn = $("#trackerLogoutBtn");
+  const trackerCheckBtn = $("#trackerCheckBtn");
   const trackerSupabaseUrl = "https://trdiizpdmrdubwvxbjuk.supabase.co";
   const trackerPublishableKey = "sb_publishable_vRgDur9NRIyNK5yv72hHUg_5-bUyD6Y";
-  let trackerPendingEmail = "";
   let trackerCountdownTimer = null;
 
   const trackerSetMessage = (message, type = "") => {
@@ -532,213 +528,94 @@ document.addEventListener("DOMContentLoaded", () => {
     trackerAccountMessage.textContent = message;
     trackerAccountMessage.className = "tracker-form-status" + (type ? " is-" + type : "");
   };
-
-  const trackerAuthHeaders = () => ({
-    "Content-Type": "application/json",
-    "apikey": trackerPublishableKey,
-  });
-
-  const trackerAccountRequest = async (payload, accessToken) => {
+  const trackerHeaders = () => ({ "Content-Type": "application/json", "apikey": trackerPublishableKey });
+  const trackerFormatRemaining = (ms) => {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    return Math.floor(total / 3600) + "h " + String(Math.floor((total % 3600) / 60)).padStart(2,"0") + "m " + String(total % 60).padStart(2,"0") + "s";
+  };
+  const trackerCheckOrder = async (email, utr) => {
     const response = await fetch(trackerSupabaseUrl + "/functions/v1/tracker-account", {
-      method: "POST",
-      headers: {
-        ...trackerAuthHeaders(),
-        "Authorization": "Bearer " + accessToken,
-      },
-      body: JSON.stringify(payload),
+      method: "POST", headers: trackerHeaders(), body: JSON.stringify({ action: "check", email, utr })
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.success) {
-      throw new Error(result.error || "Unable to access your purchase account. Please try again.");
-    }
+    if (!response.ok || !result.success) throw new Error(result.error || "Unable to check this purchase.");
     return result;
   };
-
-  const trackerFormatRemaining = (milliseconds) => {
-    const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return hours + "h " + String(minutes).padStart(2, "0") + "m " + String(seconds).padStart(2, "0") + "s";
-  };
-
-  const trackerLoadOrders = async (accessToken) => {
-    const result = await trackerAccountRequest({ action: "list" }, accessToken);
-    const orders = Array.isArray(result.orders) ? result.orders : [];
+  const trackerShowOrder = (order) => {
     trackerOrders.replaceChildren();
-    if (!orders.length) {
-      trackerOrders.hidden = false;
-      trackerOrders.textContent = "No purchases were found for this email address. Please sign in with the exact email used at checkout.";
-      return;
-    }
-
-    orders.forEach((order) => {
-      const card = document.createElement("article");
-      card.className = "tracker-order-card";
-      const heading = document.createElement("div");
-      heading.className = "tracker-order-heading";
-      const title = document.createElement("strong");
-      title.textContent = "2027 Self Tracker";
-      const status = String(order.payment_status || "pending").toLowerCase();
-      const statusTag = document.createElement("span");
-      statusTag.className = "tracker-order-status " + (status === "approved" ? "approved" : status === "rejected" ? "rejected" : "pending");
-      statusTag.textContent = status.toUpperCase();
-      heading.append(title, statusTag);
-      card.append(heading);
-
-      const amount = document.createElement("p");
-      amount.className = "tracker-order-meta";
-      amount.textContent = "₹" + String(order.amount ?? 149) + " · Purchased " + new Date(order.created_at).toLocaleString();
-      card.append(amount);
-
-      if (status === "approved") {
-        const download = document.createElement("button");
-        download.type = "button";
-        download.className = "tracker-submit-btn tracker-download-btn";
-        download.textContent = "↓  Download Tracker";
-        download.addEventListener("click", async () => {
-          download.disabled = true;
-          download.textContent = "Preparing secure download…";
-          try {
-            const recovered = await trackerAccountRequest({ action: "recover", order_id: order.id }, accessToken);
-            if (!recovered.download_token) throw new Error("Secure download credential was not returned.");
-            const downloadResponse = await fetch(trackerSupabaseUrl + "/functions/v1/download-tracker", {
-              method: "POST",
-              headers: trackerAuthHeaders(),
-              body: JSON.stringify({ order_id: order.id, download_token: recovered.download_token }),
-            });
-            const downloadResult = await downloadResponse.json().catch(() => ({}));
-            if (!downloadResponse.ok || !downloadResult.success || !downloadResult.download_url) {
-              throw new Error(downloadResult.error || "The download link could not be created. Please try again.");
-            }
-            window.location.assign(downloadResult.download_url);
-          } catch (error) {
-            trackerSetMessage(error.message || "Download failed. Please try again.", "error");
-            download.disabled = false;
-            download.textContent = "↓  Download Tracker";
-          }
-        });
-        card.append(download);
-      } else if (status === "rejected") {
-        const note = document.createElement("p");
-        note.className = "tracker-order-note is-error";
-        note.textContent = "This payment was not approved. Please contact support if you believe this is incorrect.";
-        card.append(note);
-      } else {
-        const countdown = document.createElement("p");
-        countdown.className = "tracker-order-note is-pending";
-        countdown.dataset.deadline = String(new Date(order.created_at).getTime() + 24 * 60 * 60 * 1000);
-        card.append(countdown);
-      }
-      trackerOrders.append(card);
-    });
-    trackerOrders.hidden = false;
-    if (trackerCountdownTimer) window.clearInterval(trackerCountdownTimer);
-    const updatePendingCountdowns = () => {
-      $(".tracker-order-note[data-deadline]", trackerOrders).forEach((countdown) => {
-        const remaining = Number(countdown.dataset.deadline) - Date.now();
-        countdown.textContent = remaining > 0
-          ? "Payment is pending manual verification. Time remaining in the 24-hour review window: " + trackerFormatRemaining(remaining) + "."
-          : "Verification is taking longer than expected. Please contact support. Download will unlock only after payment approval.";
-      });
-    };
-    updatePendingCountdowns();
-    if ($(".tracker-order-note[data-deadline]", trackerOrders)) {
-      trackerCountdownTimer = window.setInterval(updatePendingCountdowns, 1000);
-    }
-  };
-
-  if (trackerLoginForm) {
-    trackerLoginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!trackerLoginForm.reportValidity()) return;
-      trackerPendingEmail = String(new FormData(trackerLoginForm).get("email") || "").trim().toLowerCase();
-      trackerSendOtpBtn.disabled = true;
-      trackerSendOtpBtn.textContent = "Sending OTP…";
-      trackerSetMessage("Sending a secure login code to your purchase email…");
-      try {
-        const response = await fetch(trackerSupabaseUrl + "/auth/v1/otp", {
-          method: "POST",
-          headers: trackerAuthHeaders(),
-          body: JSON.stringify({ email: trackerPendingEmail, create_user: true }),
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Could not send the login code. Please try again.");
-        trackerOtpForm.hidden = false;
-        $("#trackerLoginOtp")?.focus();
-        trackerSetMessage("A 6-digit login code has been sent. Check your inbox and spam folder.", "success");
-      } catch (error) {
-        trackerSetMessage(error.message || "Unable to send OTP.", "error");
-      } finally {
-        trackerSendOtpBtn.disabled = false;
-        trackerSendOtpBtn.innerHTML = 'Send login OTP <span>→</span>';
-      }
-    });
-  }
-
-  if (trackerOtpForm) {
-    trackerOtpForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!trackerOtpForm.reportValidity()) return;
-      const otp = String(new FormData(trackerOtpForm).get("token") || "").trim();
-      trackerVerifyOtpBtn.disabled = true;
-      trackerVerifyOtpBtn.textContent = "Verifying…";
-      trackerSetMessage("Verifying your email and loading purchases…");
-      try {
-        const response = await fetch(trackerSupabaseUrl + "/auth/v1/verify", {
-          method: "POST",
-          headers: trackerAuthHeaders(),
-          body: JSON.stringify({ email: trackerPendingEmail, token: otp, type: "email" }),
-        });
-        const authResult = await response.json().catch(() => ({}));
-        if (!response.ok || !authResult.access_token) {
-          throw new Error(authResult.msg || authResult.message || authResult.error_description || "OTP is invalid or expired. Request a new code.");
+    const card = document.createElement("article");
+    card.className = "tracker-order-card";
+    const heading = document.createElement("div");
+    heading.className = "tracker-order-heading";
+    const title = document.createElement("strong");
+    title.textContent = "2027 Self Tracker";
+    const status = String(order.payment_status || "pending").toLowerCase();
+    const tag = document.createElement("span");
+    tag.className = "tracker-order-status " + (status === "approved" ? "approved" : status === "rejected" ? "rejected" : "pending");
+    tag.textContent = status.toUpperCase();
+    heading.append(title, tag); card.append(heading);
+    const meta = document.createElement("p");
+    meta.className = "tracker-order-meta";
+    meta.textContent = "₹" + String(order.amount ?? 149) + " · Submitted " + new Date(order.created_at).toLocaleString();
+    card.append(meta);
+    if (status === "approved" && order.download_token) {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "tracker-submit-btn tracker-download-btn"; btn.textContent = "↓  Download Tracker";
+      btn.addEventListener("click", async () => {
+        btn.disabled = true; btn.textContent = "Preparing secure download…";
+        try {
+          const response = await fetch(trackerSupabaseUrl + "/functions/v1/download-tracker", {
+            method: "POST", headers: trackerHeaders(),
+            body: JSON.stringify({ order_id: order.id, download_token: order.download_token })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.success || !result.download_url) throw new Error(result.error || "Download link could not be created.");
+          window.location.assign(result.download_url);
+        } catch (error) {
+          trackerSetMessage(error.message || "Download failed. Please try again.", "error");
+          btn.disabled = false; btn.textContent = "↓  Download Tracker";
         }
-        sessionStorage.setItem("trackerAccountAccessToken", authResult.access_token);
-        sessionStorage.setItem("trackerAccountEmail", trackerPendingEmail);
-        trackerLoginForm.hidden = true;
-        trackerOtpForm.hidden = true;
-        trackerLogoutBtn.hidden = false;
-        await trackerLoadOrders(authResult.access_token);
-        trackerSetMessage("Signed in as " + trackerPendingEmail, "success");
-      } catch (error) {
-        trackerSetMessage(error.message || "Email verification failed.", "error");
-      } finally {
-        trackerVerifyOtpBtn.disabled = false;
-        trackerVerifyOtpBtn.innerHTML = 'Verify & view orders <span>→</span>';
-      }
-    });
-  }
-
-  const trackerSignOut = () => {
-    sessionStorage.removeItem("trackerAccountAccessToken");
-    sessionStorage.removeItem("trackerAccountEmail");
-    trackerPendingEmail = "";
-    if (trackerCountdownTimer) window.clearInterval(trackerCountdownTimer);
-    if (trackerLoginForm) trackerLoginForm.hidden = false;
-    if (trackerOtpForm) trackerOtpForm.hidden = true;
-    if (trackerOrders) { trackerOrders.replaceChildren(); trackerOrders.hidden = true; }
-    if (trackerLogoutBtn) trackerLogoutBtn.hidden = true;
-    if ($("#trackerLoginEmail")) $("#trackerLoginEmail").value = "";
-    if ($("#trackerLoginOtp")) $("#trackerLoginOtp").value = "";
-    trackerSetMessage("You have been signed out.");
-  };
-  trackerLogoutBtn?.addEventListener("click", trackerSignOut);
-
-  // Restore the account only for the current browser session.
-  const existingTrackerToken = sessionStorage.getItem("trackerAccountAccessToken");
-  const existingTrackerEmail = sessionStorage.getItem("trackerAccountEmail");
-  if (existingTrackerToken && existingTrackerEmail) {
-    trackerPendingEmail = existingTrackerEmail;
-    if (trackerLoginForm) trackerLoginForm.hidden = true;
-    if (trackerOtpForm) trackerOtpForm.hidden = true;
-    if (trackerLogoutBtn) trackerLogoutBtn.hidden = false;
-    trackerLoadOrders(existingTrackerToken)
-      .then(() => trackerSetMessage("Signed in as " + existingTrackerEmail, "success"))
-      .catch((error) => {
-        trackerSignOut();
-        trackerSetMessage(error.message || "Please sign in again.", "error");
       });
-  }
+      card.append(btn);
+    } else if (status === "rejected") {
+      const note = document.createElement("p"); note.className = "tracker-order-note is-error";
+      note.textContent = "This payment was not approved. Contact support if you believe this is incorrect."; card.append(note);
+    } else {
+      const note = document.createElement("p"); note.className = "tracker-order-note is-pending";
+      note.dataset.deadline = String(new Date(order.created_at).getTime() + 86400000); card.append(note);
+    }
+    trackerOrders.append(card); trackerOrders.hidden = false;
+    if (trackerCountdownTimer) window.clearInterval(trackerCountdownTimer);
+    const tick = () => {
+      const note = $(".tracker-order-note[data-deadline]", trackerOrders);
+      if (!note) return;
+      const remaining = Number(note.dataset.deadline) - Date.now();
+      note.textContent = remaining > 0
+        ? "Payment is awaiting manual approval. Time remaining in the 24-hour review window: " + trackerFormatRemaining(remaining) + "."
+        : "Verification is taking longer than expected. Please contact support. The order will not be auto-approved; download unlocks only after manual approval.";
+    };
+    tick();
+    if ($(".tracker-order-note[data-deadline]", trackerOrders)) trackerCountdownTimer = window.setInterval(tick, 1000);
+  };
+  if (trackerLoginForm) trackerLoginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!trackerLoginForm.reportValidity()) return;
+    const data = new FormData(trackerLoginForm);
+    const email = String(data.get("email") || "").trim().toLowerCase();
+    const utr = String(data.get("utr") || "").trim();
+    trackerCheckBtn.disabled = true; trackerCheckBtn.textContent = "Checking…";
+    trackerSetMessage("Checking your payment details…"); trackerOrders.hidden = true;
+    try {
+      const result = await trackerCheckOrder(email, utr);
+      trackerShowOrder(result.order);
+      trackerSetMessage(String(result.order.payment_status).toLowerCase() === "approved" ? "Payment approved. Your download is ready." : "Purchase found. Payment is awaiting manual approval.", "success");
+    } catch (error) {
+      trackerOrders.replaceChildren(); trackerOrders.hidden = true;
+      trackerSetMessage(error.message || "Could not find this purchase.", "error");
+    } finally {
+      trackerCheckBtn.disabled = false; trackerCheckBtn.innerHTML = 'Check payment status <span>→</span>';
+    }
+  });
+
 
 });
