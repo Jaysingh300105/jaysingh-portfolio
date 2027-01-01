@@ -4,19 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type DEPLOY to apply reviewed migrations and deploy production functions
+        description: Type DEPLOY to apply reviewed migrations and deploy all production tracker functions
         required: true
         type: string
-      target:
-        description: Select the function to deploy after migrations are applied
-        required: true
-        type: choice
-        options:
-          - all
-          - tracker-account
-          - submit-tracker-order
-          - download-tracker
-          - check-tracker-order
 
 jobs:
   deploy:
@@ -58,22 +48,11 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
 
-      - name: Deploy selected Edge Function(s)
+      - name: Deploy all tracker Edge Functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          case "${{ inputs.target }}" in
-            all)
-              supabase functions deploy submit-tracker-order --project-ref trdiizpdmrdubwvxbjuk
-              supabase functions deploy tracker-account --project-ref trdiizpdmrdubwvxbjuk
-              supabase functions deploy download-tracker --project-ref trdiizpdmrdubwvxbjuk
-              supabase functions deploy check-tracker-order --project-ref trdiizpdmrdubwvxbjuk
-              ;;
-            tracker-account|submit-tracker-order|download-tracker|check-tracker-order)
-              supabase functions deploy "${{ inputs.target }}" --project-ref trdiizpdmrdubwvxbjuk
-              ;;
-            *)
-              echo "Invalid deployment target."
-              exit 1
-              ;;
-          esac
+          supabase functions deploy submit-tracker-order --project-ref trdiizpdmrdubwvxbjuk
+          supabase functions deploy tracker-account --project-ref trdiizpdmrdubwvxbjuk
+          supabase functions deploy download-tracker --project-ref trdiizpdmrdubwvxbjuk
+          supabase functions deploy check-tracker-order --project-ref trdiizpdmrdubwvxbjuk
