@@ -45,6 +45,27 @@ jobs:
           );
           SQL
 
+      - name: Verify rate limiter allows configured requests then blocks excess
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d migration_test -v ON_ERROR_STOP=1 <<'SQL'
+          do $
+          declare
+            bucket text := repeat('a', 64);
+          begin
+            if public.consume_tracker_rate_limit(bucket, 2, 900) is not true then
+              raise exception 'First request should be allowed';
+            end if;
+            if public.consume_tracker_rate_limit(bucket, 2, 900) is not true then
+              raise exception 'Second request should be allowed';
+            end if;
+            if public.consume_tracker_rate_limit(bucket, 2, 900) is not false then
+              raise exception 'Third request should be rate limited';
+            end if;
+          end $;
+          SQL
+
       - name: Apply migrations to disposable PostgreSQL
         env:
           PGPASSWORD: postgres
@@ -88,6 +109,30 @@ jobs:
               where id='Tracker Files' and name='Tracker Files' and public=false
             ) then
               raise exception 'Tracker Files bucket is missing or public';
+            end if;
+
+            if to_regclass('private.tracker_rate_limits') is null then
+              raise exception 'Private tracker rate-limit table is missing';
+            end if;
+
+            if not has_function_privilege(
+              'service_role',
+              'public.consume_tracker_rate_limit(text,integer,integer)',
+              'EXECUTE'
+            ) then
+              raise exception 'service_role cannot execute the rate-limit function';
+            end if;
+
+            if has_function_privilege(
+              'anon',
+              'public.consume_tracker_rate_limit(text,integer,integer)',
+              'EXECUTE'
+            ) or has_function_privilege(
+              'authenticated',
+              'public.consume_tracker_rate_limit(text,integer,integer)',
+              'EXECUTE'
+            ) then
+              raise exception 'Public roles can execute the rate-limit function';
             end if;
 
             if not exists (
