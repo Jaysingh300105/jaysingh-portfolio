@@ -56,6 +56,9 @@ export default {
           return Response.json({ error: "Request is too large." }, { status: 413 });
         }
         const body = JSON.parse(rawBody) as DownloadRequest;
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return Response.json({ error: "Invalid request body." }, { status: 400 });
+        }
         const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
         const token = typeof body.download_token === "string" ? body.download_token.trim() : "";
 
