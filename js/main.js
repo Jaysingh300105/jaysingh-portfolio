@@ -627,21 +627,25 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         const countdown = document.createElement("p");
         countdown.className = "tracker-order-note is-pending";
-        const deadline = new Date(order.created_at).getTime() + 24 * 60 * 60 * 1000;
-        const updateCountdown = () => {
-          const remaining = deadline - Date.now();
-          countdown.textContent = remaining > 0
-            ? "Payment is pending manual verification. Time remaining in the 24-hour review window: " + trackerFormatRemaining(remaining) + "."
-            : "Verification is taking longer than expected. Please contact support. Download will unlock only after payment approval.";
-        };
-        updateCountdown();
+        countdown.dataset.deadline = String(new Date(order.created_at).getTime() + 24 * 60 * 60 * 1000);
         card.append(countdown);
-        if (trackerCountdownTimer) window.clearInterval(trackerCountdownTimer);
-        trackerCountdownTimer = window.setInterval(updateCountdown, 1000);
       }
       trackerOrders.append(card);
     });
     trackerOrders.hidden = false;
+    if (trackerCountdownTimer) window.clearInterval(trackerCountdownTimer);
+    const updatePendingCountdowns = () => {
+      $(".tracker-order-note[data-deadline]", trackerOrders).forEach((countdown) => {
+        const remaining = Number(countdown.dataset.deadline) - Date.now();
+        countdown.textContent = remaining > 0
+          ? "Payment is pending manual verification. Time remaining in the 24-hour review window: " + trackerFormatRemaining(remaining) + "."
+          : "Verification is taking longer than expected. Please contact support. Download will unlock only after payment approval.";
+      });
+    };
+    updatePendingCountdowns();
+    if ($(".tracker-order-note[data-deadline]", trackerOrders)) {
+      trackerCountdownTimer = window.setInterval(updatePendingCountdowns, 1000);
+    }
   };
 
   if (trackerLoginForm) {
