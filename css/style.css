@@ -3255,3 +3255,5 @@ body.tracker-modal-open { overflow: hidden; }
 .tracker-download-btn.needs-recovery {
   border: 1px solid rgba(255, 205, 120, .35);
 }
+
+.tracker-download-btn[hidden] { display: none !important; }
