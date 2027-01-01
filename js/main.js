@@ -473,7 +473,10 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const response = await fetch("https://trdiizpdmrdubwvxbjuk.supabase.co/functions/v1/submit-tracker-order", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable_vRgDur9NRIyNK5yv72hHUg_5-bUyD6Y",
+          },
           body: JSON.stringify(payload),
         });
         const result = await response.json().catch(() => ({}));
