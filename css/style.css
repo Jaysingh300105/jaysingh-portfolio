@@ -3230,3 +3230,11 @@ body.tracker-modal-open { overflow: hidden; }
   font-size: 11px;
   line-height: 1.5;
 }
+
+
+/* SELF TRACKER — ORDER STATUS CHECK */
+.tracker-status-divider { display:flex; align-items:center; gap:12px; margin:24px 0 16px; color:#a7a9b7; font-size:10px; font-weight:800; letter-spacing:.14em; }
+.tracker-status-divider::before, .tracker-status-divider::after { content:""; height:1px; flex:1; background:rgba(255,255,255,.12); }
+.tracker-status-form { padding-top:2px; }
+.tracker-status-btn { background:#d9c7ff; }
+.tracker-form-status.is-pending { color:#e7d6a5; }
