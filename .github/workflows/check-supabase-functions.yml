@@ -1,9 +1,10 @@
-name: Check Supabase Edge Functions
+name: Check Supabase Edge Functions and tracker frontend
 
 on:
   pull_request:
     paths:
       - "supabase/functions/**"
+      - "js/main.js"
       - ".github/workflows/check-supabase-functions.yml"
   workflow_dispatch:
 
@@ -25,3 +26,6 @@ jobs:
           deno check supabase/functions/tracker-account/index.ts
           deno check supabase/functions/download-tracker/index.ts
           deno check supabase/functions/check-tracker-order/index.ts
+
+      - name: Check tracker frontend JavaScript syntax
+        run: node --check js/main.js
