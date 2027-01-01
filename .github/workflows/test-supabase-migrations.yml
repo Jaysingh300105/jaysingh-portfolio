@@ -1,0 +1,101 @@
+name: Test Supabase database migrations
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/test-supabase-migrations.yml"
+  workflow_dispatch:
+
+jobs:
+  migration-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: migration_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d migration_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Supabase-like test roles and Storage schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d migration_test -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin;
+          create schema storage;
+          create table storage.buckets (
+            id text primary key,
+            name text not null,
+            public boolean not null default false
+          );
+          SQL
+
+      - name: Apply migrations to disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          for migration in supabase/migrations/*.sql; do
+            [ -f "$migration" ] || continue
+            echo "Applying $migration"
+            psql -h localhost -U postgres -d migration_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+
+      - name: Assert tracker schema and access controls
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d migration_test -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare
+            missing_columns text;
+          begin
+            if to_regclass('public.tracker_orders') is null then
+              raise exception 'tracker_orders table was not created';
+            end if;
+
+            if not (select relrowsecurity from pg_class where oid='public.tracker_orders'::regclass) then
+              raise exception 'RLS is not enabled';
+            end if;
+
+            if has_table_privilege('anon', 'public.tracker_orders', 'select')
+              or has_table_privilege('authenticated', 'public.tracker_orders', 'select') then
+              raise exception 'Public roles unexpectedly have direct SELECT access';
+            end if;
+
+            if not has_table_privilege('service_role', 'public.tracker_orders', 'select')
+              or not has_table_privilege('service_role', 'public.tracker_orders', 'insert')
+              or not has_table_privilege('service_role', 'public.tracker_orders', 'update') then
+              raise exception 'service_role is missing required table privileges';
+            end if;
+
+            if not exists (
+              select 1 from storage.buckets
+              where id='Tracker Files' and name='Tracker Files' and public=false
+            ) then
+              raise exception 'Tracker Files bucket is missing or public';
+            end if;
+
+            if not exists (
+              select 1 from pg_constraint
+              where conrelid='public.tracker_orders'::regclass
+                and conname='tracker_orders_payment_status_check'
+            ) then
+              raise exception 'Payment status constraint is missing';
+            end if;
+          end $$;
+          SQL
