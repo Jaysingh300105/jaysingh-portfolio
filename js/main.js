@@ -505,4 +505,73 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+
+  // SELF TRACKER — ORDER STATUS AND DOWNLOAD
+  const trackerStatusForm = $("#trackerStatusForm");
+  const trackerStatusMessage = $("#trackerStatusMessage");
+  const trackerStatusSubmitBtn = $("#trackerStatusSubmitBtn");
+
+  if (trackerStatusForm) {
+    trackerStatusForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!trackerStatusForm.reportValidity()) return;
+
+      const formData = new FormData(trackerStatusForm);
+      const payload = {
+        order_id: String(formData.get("order_id") || "").trim(),
+        email: String(formData.get("email") || "").trim().toLowerCase(),
+      };
+
+      trackerStatusSubmitBtn.disabled = true;
+      trackerStatusSubmitBtn.textContent = "Checking…";
+      trackerStatusMessage.className = "tracker-form-status";
+      trackerStatusMessage.textContent = "Checking your order securely…";
+
+      try {
+        const headers = {
+          "Content-Type": "application/json",
+          "apikey": "sb_publishable_vRgDur9NRIyNK5yv72hHUg_5-bUyD6Y",
+        };
+        const checkResponse = await fetch("https://trdiizpdmrdubwvxbjuk.supabase.co/functions/v1/check-tracker-order", {
+          method: "POST", headers, body: JSON.stringify(payload),
+        });
+        const checkResult = await checkResponse.json().catch(() => ({}));
+        if (!checkResponse.ok || !checkResult.success) {
+          throw new Error(checkResult.error || "Unable to check this order.");
+        }
+
+        const status = String(checkResult.payment_status || "").toLowerCase();
+        trackerStatusMessage.textContent = "Order " + checkResult.order_id + " · ₹" + checkResult.amount + " · Status: " + status.toUpperCase() + ". " + (checkResult.message || "");
+        trackerStatusMessage.classList.add(status === "approved" ? "is-success" : status === "rejected" ? "is-error" : "is-pending");
+
+        if (status === "approved") {
+          let savedOrder = null;
+          try { savedOrder = JSON.parse(sessionStorage.getItem("selfTrackerOrder") || "null"); } catch { savedOrder = null; }
+          if (!savedOrder || savedOrder.order_id !== payload.order_id || !savedOrder.download_token) {
+            trackerStatusMessage.textContent += " The secure download credential is not available in this browser session. Please use the browser session used to place the order or contact support.";
+            return;
+          }
+
+          trackerStatusMessage.textContent += " Preparing your download…";
+          const downloadResponse = await fetch("https://trdiizpdmrdubwvxbjuk.supabase.co/functions/v1/download-tracker", {
+            method: "POST", headers,
+            body: JSON.stringify({ order_id: savedOrder.order_id, download_token: savedOrder.download_token }),
+          });
+          const downloadResult = await downloadResponse.json().catch(() => ({}));
+          if (!downloadResponse.ok || !downloadResult.success || !downloadResult.download_url) {
+            throw new Error(downloadResult.error || "Payment is approved, but the download link could not be created.");
+          }
+          trackerStatusMessage.textContent = "Payment approved. Your download is starting…";
+          window.location.assign(downloadResult.download_url);
+        }
+      } catch (error) {
+        trackerStatusMessage.textContent = error.message || "Something went wrong. Please try again.";
+        trackerStatusMessage.className = "tracker-form-status is-error";
+      } finally {
+        trackerStatusSubmitBtn.disabled = false;
+        trackerStatusSubmitBtn.innerHTML = 'Check order status <span>→</span>';
+      }
+    });
+  }
+
 });
