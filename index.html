@@ -40,7 +40,7 @@
     />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/premium-effects.css" />
-    <script defer src="js/main.js?v=20270101-8"></script>
+    <script defer src="js/main.js?v=20270101-9"></script>
     <script defer src="js/premium-effects.js"></script>
   </head>
 
@@ -1183,21 +1183,17 @@
           <p class="tracker-form-status" id="trackerFormStatus" role="status" aria-live="polite"></p>
         </form>
 
-        <div class="tracker-status-divider"><span>ALREADY PURCHASED? SIGN IN TO DOWNLOAD</span></div>
-        <section class="tracker-account" aria-label="Purchase account">
+        <div class="tracker-status-divider"><span>ALREADY PAID? CHECK YOUR ORDER</span></div>
+        <section class="tracker-account" aria-label="Purchase status">
           <form id="trackerLoginForm" class="tracker-order-form tracker-status-form">
             <label for="trackerLoginEmail">Purchase email address</label>
-            <input id="trackerLoginEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Enter the same email used for purchase" required />
-            <button class="tracker-submit-btn tracker-status-btn" type="submit" id="trackerSendOtpBtn">Send login OTP <span>→</span></button>
-          </form>
-          <form id="trackerOtpForm" class="tracker-order-form tracker-status-form" hidden>
-            <label for="trackerLoginOtp">6-digit email OTP</label>
-            <input id="trackerLoginOtp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="Enter the code from your email" required />
-            <button class="tracker-submit-btn tracker-status-btn" type="submit" id="trackerVerifyOtpBtn">Verify & view orders <span>→</span></button>
+            <input id="trackerLoginEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Same email used at checkout" required />
+            <label for="trackerLoginUtr">UPI UTR / Transaction ID</label>
+            <input id="trackerLoginUtr" name="utr" type="text" inputmode="text" autocomplete="off" minlength="6" maxlength="80" placeholder="Enter your payment reference" required />
+            <button class="tracker-submit-btn tracker-status-btn" type="submit" id="trackerCheckBtn">Check payment status <span>→</span></button>
           </form>
           <p class="tracker-form-status" id="trackerAccountMessage" role="status" aria-live="polite"></p>
           <div id="trackerOrders" class="tracker-orders" hidden></div>
-          <button class="tracker-copy-btn tracker-logout-btn" type="button" id="trackerLogoutBtn" hidden>Sign out</button>
         </section>
       </section>
     </div>
