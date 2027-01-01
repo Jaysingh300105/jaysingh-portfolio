@@ -3238,3 +3238,20 @@ body.tracker-modal-open { overflow: hidden; }
 .tracker-status-form { padding-top:2px; }
 .tracker-status-btn { background:#d9c7ff; }
 .tracker-form-status.is-pending { color:#e7d6a5; }
+
+
+/* SELF TRACKER — APPROVED DOWNLOAD ACTION */
+.tracker-download-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 12px;
+  background: linear-gradient(110deg, #d9c7ff, #f4f0ff);
+  color: #171321;
+  font-weight: 800;
+}
+.tracker-download-btn.needs-recovery {
+  border: 1px solid rgba(255, 205, 120, .35);
+}
