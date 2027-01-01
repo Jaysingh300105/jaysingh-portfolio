@@ -59,6 +59,9 @@ export default {
         }
 
         const body = JSON.parse(rawBody) as OrderPayload;
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return Response.json({ error: "Invalid request body." }, { status: 400 });
+        }
         const name = typeof body.name === "string" ? body.name.trim() : "";
         const email = typeof body.email === "string"
           ? body.email.trim().toLowerCase()
