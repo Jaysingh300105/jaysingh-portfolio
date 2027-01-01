@@ -71,7 +71,7 @@ Before deployment:
 4. Test in a non-production project where possible.
 5. Deploy one function at a time and verify its behaviour.
 
-Production function deployment is now manual-only. The workflow requires the typed confirmation `DEPLOY`, a selected function target, a configured GitHub `production` environment, `SUPABASE_ACCESS_TOKEN`, and `SUPABASE_DB_PASSWORD`. It runs `supabase db push --dry-run` before deployment. It does not apply migrations automatically. Do not enable automatic production deployment for these functions.
+Production function deployment is now manual-only. The workflow requires the typed confirmation `DEPLOY`, a selected function target, a configured GitHub `production` environment, `SUPABASE_ACCESS_TOKEN`, and `SUPABASE_DB_PASSWORD`. It applies the reviewed repository migrations with `supabase db push` before deploying any selected function. This is a production database change and must only be triggered after reviewing the migration diff and confirming a restorable backup. Do not enable automatic production deployment for these functions.
 
 ## Security notes
 
