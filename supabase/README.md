@@ -14,7 +14,7 @@ This directory contains the version-controlled backend for the portfolio's Self 
 
 | Function | Source | Deployed version audited | Purpose |
 |---|---|---:|---|
-| `submit-tracker-order` | `functions/submit-tracker-order/index.ts` | 4 | Validates customer details and UTR, creates a pending order, stores only a SHA-256 download-token hash |
+| `submit-tracker-order` | `functions/submit-tracker-order/index.ts` | 4 | Validates customer details and UTR, creates a pending order, and does not issue a download token before approval |
 | `tracker-account` | `functions/tracker-account/index.ts` | 3 | Checks an order using email + UTR and issues a fresh download credential after approval |
 | `download-tracker` | `functions/download-tracker/index.ts` | 4 | Validates order ID + token hash and returns a 5-minute signed Storage URL |
 | `check-tracker-order` | `functions/check-tracker-order/index.ts` | 1 | Legacy order-ID + email status endpoint; current frontend audit did not find a call to it |
@@ -55,23 +55,17 @@ The migration recreates the bucket as private but does not contain or upload the
 
 ## Deploying functions
 
-Deploy an individual function from the repository root:
+Use the GitHub Actions workflow **Deploy tracker Edge Functions (manual)**. It is manual-only and deploys all four tracker functions as one release after applying the reviewed migrations.
 
-```bash
-npx supabase functions deploy tracker-account --project-ref trdiizpdmrdubwvxbjuk
-npx supabase functions deploy submit-tracker-order --project-ref trdiizpdmrdubwvxbjuk
-npx supabase functions deploy download-tracker --project-ref trdiizpdmrdubwvxbjuk
-npx supabase functions deploy check-tracker-order --project-ref trdiizpdmrdubwvxbjuk
-```
+Before triggering it:
+1. Confirm the PR has been reviewed and merged to `main`.
+2. Configure GitHub Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`.
+3. Configure required reviewers on the GitHub `production` environment.
+4. Verify a restorable backup exists for the production Supabase project.
+5. Review the SQL migration diff and confirm the target project ref is `trdiizpdmrdubwvxbjuk`.
+6. Trigger the workflow and type `DEPLOY` exactly when prompted.
 
-Before deployment:
-1. Confirm the target project ref.
-2. Review the diff and current deployed function version.
-3. Confirm required Supabase secrets are configured.
-4. Test in a non-production project where possible.
-5. Deploy one function at a time and verify its behaviour.
-
-Production function deployment is now manual-only and deploys all four functions together. The workflow requires the typed confirmation `DEPLOY`, a protected GitHub `production` environment, `SUPABASE_ACCESS_TOKEN`, and `SUPABASE_DB_PASSWORD`. It applies the reviewed repository migrations with `supabase db push` before deploying the functions. Configure required reviewers on the `production` environment. This is a production database change and must only be triggered after reviewing the migration diff and confirming a restorable backup. Do not enable automatic production deployment for these functions.
+Do not deploy the new functions individually or enable automatic deployment on push. The updated functions call the rate-limit RPC; the migration must be applied first. The workflow enforces that order.
 
 ## Security notes
 
