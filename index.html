@@ -1140,6 +1140,46 @@
       </div>
     </dialog>
 
+
+    <!-- SELF TRACKER PURCHASE MODAL -->
+    <div class="tracker-modal" id="trackerModal" aria-hidden="true">
+      <div class="tracker-modal-backdrop" data-tracker-close></div>
+      <section class="tracker-modal-panel" role="dialog" aria-modal="true" aria-labelledby="trackerModalTitle">
+        <button class="tracker-modal-close" type="button" aria-label="Close purchase form" data-tracker-close>&times;</button>
+        <span class="eyebrow">2027 · PERSONAL EDITION</span>
+        <h2 id="trackerModalTitle">Get your <span>Self Tracker.</span></h2>
+        <p class="tracker-modal-intro">One-time payment. Your download is unlocked after manual payment verification.</p>
+
+        <div class="tracker-payment-box">
+          <div>
+            <span class="tracker-field-label">PAYMENT AMOUNT</span>
+            <strong class="tracker-payment-amount">₹149<span> / one time</span></strong>
+          </div>
+          <div class="tracker-upi-row">
+            <div>
+              <span class="tracker-field-label">PAY USING UPI</span>
+              <strong id="trackerUpiId">9423272610@ybl</strong>
+            </div>
+            <button class="tracker-copy-btn" type="button" id="trackerCopyUpi">Copy UPI ID</button>
+          </div>
+          <a class="tracker-pay-btn" id="trackerPayBtn" href="upi://pay?pa=9423272610%40ybl&am=149&cu=INR&tn=2027%20Self%20Tracker">Open UPI app <span>↗</span></a>
+          <p class="tracker-payment-note">Pay ₹149 to the UPI ID above, then enter the UTR / transaction ID below. Do not submit until your payment is complete.</p>
+        </div>
+
+        <form id="trackerOrderForm" class="tracker-order-form">
+          <label for="trackerCustomerName">Full name</label>
+          <input id="trackerCustomerName" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Your name" required />
+          <label for="trackerCustomerEmail">Email address</label>
+          <input id="trackerCustomerEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required />
+          <label for="trackerUtr">UPI UTR / Transaction ID</label>
+          <input id="trackerUtr" name="utr" type="text" inputmode="text" autocomplete="off" minlength="6" maxlength="80" placeholder="Enter payment reference" required />
+          <p class="tracker-form-hint">Your order will remain pending until the payment is checked manually.</p>
+          <button class="tracker-submit-btn" type="submit" id="trackerSubmitBtn">Submit payment details <span>→</span></button>
+          <p class="tracker-form-status" id="trackerFormStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
     <div class="menu-backdrop" id="menuBackdrop"></div>
   </body>
 </html>
