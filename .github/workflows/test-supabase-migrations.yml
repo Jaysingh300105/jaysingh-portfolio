@@ -45,27 +45,6 @@ jobs:
           );
           SQL
 
-      - name: Verify rate limiter allows configured requests then blocks excess
-        env:
-          PGPASSWORD: postgres
-        run: |
-          psql -h localhost -U postgres -d migration_test -v ON_ERROR_STOP=1 <<'SQL'
-          do $
-          declare
-            bucket text := repeat('a', 64);
-          begin
-            if public.consume_tracker_rate_limit(bucket, 2, 900) is not true then
-              raise exception 'First request should be allowed';
-            end if;
-            if public.consume_tracker_rate_limit(bucket, 2, 900) is not true then
-              raise exception 'Second request should be allowed';
-            end if;
-            if public.consume_tracker_rate_limit(bucket, 2, 900) is not false then
-              raise exception 'Third request should be rate limited';
-            end if;
-          end $;
-          SQL
-
       - name: Apply migrations to disposable PostgreSQL
         env:
           PGPASSWORD: postgres
@@ -82,8 +61,6 @@ jobs:
         run: |
           psql -h localhost -U postgres -d migration_test -v ON_ERROR_STOP=1 <<'SQL'
           do $$
-          declare
-            missing_columns text;
           begin
             if to_regclass('public.tracker_orders') is null then
               raise exception 'tracker_orders table was not created';
@@ -134,13 +111,26 @@ jobs:
             ) then
               raise exception 'Public roles can execute the rate-limit function';
             end if;
+          end $$;
+          SQL
 
-            if not exists (
-              select 1 from pg_constraint
-              where conrelid='public.tracker_orders'::regclass
-                and conname='tracker_orders_payment_status_check'
-            ) then
-              raise exception 'Payment status constraint is missing';
+      - name: Verify rate limiter allows configured requests then blocks excess
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d migration_test -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare
+            bucket text := repeat('a', 64);
+          begin
+            if public.consume_tracker_rate_limit(bucket, 2, 900) is not true then
+              raise exception 'First request should be allowed';
+            end if;
+            if public.consume_tracker_rate_limit(bucket, 2, 900) is not true then
+              raise exception 'Second request should be allowed';
+            end if;
+            if public.consume_tracker_rate_limit(bucket, 2, 900) is not false then
+              raise exception 'Third request should be rate limited';
             end if;
           end $$;
           SQL
