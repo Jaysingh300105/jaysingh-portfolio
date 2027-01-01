@@ -20,11 +20,17 @@
       content="Building ideas, exploring technology and creating my own path."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://jaysingh300105.github.io/jaysingh-portfolio/assets/images/jaysingh.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Jaysingh Thakur — Developer · Entrepreneur · Creator" />
+    <meta name="twitter:description" content="Building ideas, exploring technology and creating my own path." />
+    <meta name="twitter:image" content="https://jaysingh300105.github.io/jaysingh-portfolio/assets/images/jaysingh.webp" />
     <meta
       property="og:url"
       content="https://jaysingh300105.github.io/jaysingh-portfolio/"
     />
 
+    <link rel="canonical" href="https://jaysingh300105.github.io/jaysingh-portfolio/" />
     <title>Jaysingh Thakur — Developer · Entrepreneur · Creator</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,6 +51,7 @@
   </head>
 
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="site-shell">
       <!-- SIDEBAR -->
       <aside class="sidebar" id="sidebar">
@@ -116,7 +123,7 @@
       </aside>
 
       <!-- MAIN CONTENT -->
-      <main class="main-content">
+      <main class="main-content" id="main-content" tabindex="-1">
         <!-- TOP NAVIGATION -->
         <header class="topbar">
           <nav class="top-nav" aria-label="Quick navigation">
@@ -178,6 +185,8 @@
               <img
                 src="assets/images/jaysingh.webp"
                 alt="Portrait of Jaysingh Thakur"
+                fetchpriority="high"
+                decoding="async"
                 onerror="
                   this.style.display = 'none';
                   this.nextElementSibling.style.display = 'grid';
@@ -1307,66 +1316,9 @@
       </main>
     </div>
 
-    <!-- SELF TRACKER ENQUIRY: email only; no payment processing -->
-    <dialog
-      class="tracker-dialog"
-      id="trackerDialog"
-      aria-labelledby="trackerDialogTitle"
-    >
-      <div class="tracker-dialog-panel">
-        <button
-          class="tracker-dialog-close"
-          type="button"
-          id="trackerDialogClose"
-          aria-label="Close enquiry"
-        >
-          ×
-        </button>
-        <span class="eyebrow">2027 DIGITAL PRODUCT</span>
-        <h2 id="trackerDialogTitle">Get the Self Tracker.</h2>
-        <p>
-          Share your details to start an enquiry. This opens your email app with
-          a pre-filled message; it does not process payment or confirm an order.
-        </p>
-        <form id="trackerEnquiryForm">
-          <label for="trackerCustomerName">Your name</label>
-          <input
-            id="trackerCustomerName"
-            name="name"
-            type="text"
-            autocomplete="name"
-            required
-            maxlength="80"
-          />
-          <label for="trackerCustomerEmail">Email address</label>
-          <input
-            id="trackerCustomerEmail"
-            name="email"
-            type="email"
-            autocomplete="email"
-            required
-            maxlength="120"
-          />
-          <button class="button button-primary" type="submit">
-            Continue via email <span>↗</span>
-          </button>
-        </form>
-        <small
-          >Price shown: ₹149/- (regular price ₹299/-). Payment and delivery
-          details will be discussed separately.</small
-        >
-      </div>
-    </dialog>
-
     <!-- SELF TRACKER PURCHASE MODAL -->
-    <div class="tracker-modal" id="trackerModal" aria-hidden="true">
-      <div class="tracker-modal-backdrop" data-tracker-close></div>
-      <section
-        class="tracker-modal-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="trackerModalTitle"
-      >
+    <dialog class="tracker-modal" id="trackerModal" aria-labelledby="trackerModalTitle" aria-describedby="trackerModalDescription">
+      <section class="tracker-modal-panel">
         <button
           class="tracker-modal-close"
           type="button"
@@ -1377,7 +1329,7 @@
         </button>
         <span class="eyebrow">2027 · PERSONAL EDITION</span>
         <h2 id="trackerModalTitle">Get your <span>Self Tracker.</span></h2>
-        <p class="tracker-modal-intro">
+        <p class="tracker-modal-intro" id="trackerModalDescription">
           One-time payment. Your download is unlocked after manual payment
           verification.
         </p>
@@ -1522,8 +1474,6 @@
           <div id="trackerOrders" class="tracker-orders" hidden></div>
         </section>
       </section>
-    </div>
-
-    <div class="menu-backdrop" id="menuBackdrop"></div>
+    </dialog>
   </body>
 </html>
