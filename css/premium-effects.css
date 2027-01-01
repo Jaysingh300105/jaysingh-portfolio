@@ -29,57 +29,46 @@ h1, h2, h3, h4, .brand-mark, .nav-link span, .eyebrow {
 .eyebrow { font-weight: 800; letter-spacing: .17em; }
 p { text-wrap: pretty; }
 
-/* Always-visible three-line navigation control. */
-.menu-toggle {
-  display: inline-flex !important;
-  width: 42px;
-  height: 42px;
-  padding: 10px;
-  flex: 0 0 auto;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #151829;
-  color: #fff;
-  cursor: pointer;
-  transition: border-color .25s ease, background .25s ease, transform .25s ease;
-}
-.menu-toggle:hover { border-color: #8b68ff99; background: #201b35; transform: translateY(-2px); }
-.menu-toggle span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  margin: 0;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--pink), #a98bff);
-  transition: transform .25s ease, opacity .2s ease;
-}
-.menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
-.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
-.topbar { justify-content: flex-start; }
-.topbar-location { margin-right: auto; }
-.top-nav { margin-right: 4px; }
-
-/* Desktop sidebar can be tucked away with the same menu control. */
-@media (min-width: 801px) {
-  .sidebar { transition: transform .45s var(--motion-smooth), opacity .35s ease; }
-  .main-content { transition: margin-left .45s var(--motion-smooth), width .45s var(--motion-smooth); }
-  body.sidebar-collapsed .sidebar {
-    transform: translateX(calc(-100% - 30px));
-    opacity: 0;
-    pointer-events: none;
-  }
-  body.sidebar-collapsed .main-content { margin-left: 14px; }
-}
+/* Mobile navigation: keep the complete section list visible without a menu drawer. */
 @media (max-width: 800px) {
-  .topbar { justify-content: space-between; }
-  .top-nav { display: none !important; }
-  .menu-toggle { order: -1; }
+  .sidebar { display: none !important; }
+  .topbar {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .top-nav {
+    display: flex !important;
+    order: 2;
+    width: 100%;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 5px 0 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
+  .topbar-cta { margin-left: auto; }
 }
+
+.skip-link {
+  position: fixed;
+  z-index: 11000;
+  top: 12px;
+  left: 12px;
+  padding: 11px 16px;
+  border: 1px solid #ffffff35;
+  border-radius: 8px;
+  background: #171829;
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
 
 /* Larger portrait, layered depth and controlled 3D movement. */
 .hero-visual { min-height: 540px; perspective: 1200px; }
