@@ -32,7 +32,7 @@ async function hashRateKey(scope: string, identifier: string): Promise<string> {
 }
 
 async function consumeRateLimit(
-  admin: ReturnType<typeof createClient>,
+  admin: any,
   scope: string,
   identifier: string,
   limit: number,
