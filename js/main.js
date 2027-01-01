@@ -425,4 +425,104 @@ Thank you.`);
       }
     });
   });
+
+  // SELF TRACKER — PURCHASE FLOW
+  const trackerBuyBtn = $("#trackerBuyBtn");
+  const trackerModal = $("#trackerModal");
+  const trackerOrderForm = $("#trackerOrderForm");
+  const trackerFormStatus = $("#trackerFormStatus");
+  const trackerSubmitBtn = $("#trackerSubmitBtn");
+  const trackerCopyUpi = $("#trackerCopyUpi");
+
+  const closeTrackerModal = () => {
+    if (!trackerModal) return;
+    trackerModal.classList.remove("is-open");
+    trackerModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("tracker-modal-open");
+  };
+
+  if (trackerBuyBtn && trackerModal) {
+    trackerBuyBtn.addEventListener("click", () => {
+      trackerModal.classList.add("is-open");
+      trackerModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("tracker-modal-open");
+      $("#trackerCustomerName")?.focus();
+    });
+
+    $$("[data-tracker-close]", trackerModal).forEach((button) => {
+      button.addEventListener("click", closeTrackerModal);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && trackerModal.classList.contains("is-open")) {
+        closeTrackerModal();
+      }
+    });
+  }
+
+  if (trackerCopyUpi) {
+    trackerCopyUpi.addEventListener("click", async () => {
+      const upiId = $("#trackerUpiId")?.textContent?.trim();
+      if (!upiId) return;
+      try {
+        await navigator.clipboard.writeText(upiId);
+        trackerCopyUpi.textContent = "Copied";
+      } catch {
+        trackerCopyUpi.textContent = upiId;
+      }
+      window.setTimeout(() => { trackerCopyUpi.textContent = "Copy UPI ID"; }, 1800);
+    });
+  }
+
+  if (trackerOrderForm) {
+    trackerOrderForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!trackerOrderForm.reportValidity()) return;
+
+      const formData = new FormData(trackerOrderForm);
+      const payload = {
+        name: String(formData.get("name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        utr: String(formData.get("utr") || "").trim(),
+      };
+
+      if (!payload.name || !payload.email || !payload.utr) return;
+
+      trackerSubmitBtn.disabled = true;
+      trackerSubmitBtn.textContent = "Submitting…";
+      trackerFormStatus.textContent = "Submitting your order securely…";
+      trackerFormStatus.className = "tracker-form-status";
+
+      try {
+        const response = await fetch("https://trdiizpdmrdubwvxbjuk.supabase.co/functions/v1/submit-tracker-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || !result.success || !result.order_id) {
+          throw new Error(result.error || result.message || "Order could not be submitted. Please check your details and try again.");
+        }
+
+        if (result.download_token) {
+          sessionStorage.setItem("selfTrackerOrder", JSON.stringify({
+            order_id: result.order_id,
+            download_token: result.download_token,
+          }));
+        }
+
+        trackerFormStatus.textContent = "Order submitted. Payment verification is pending. Save your order ID: " + result.order_id;
+        trackerFormStatus.classList.add("is-success");
+        trackerOrderForm.reset();
+      } catch (error) {
+        trackerFormStatus.textContent = error.message || "Something went wrong. Please try again.";
+        trackerFormStatus.classList.add("is-error");
+      } finally {
+        trackerSubmitBtn.disabled = false;
+        trackerSubmitBtn.innerHTML = 'Submit payment details <span>→</span>';
+      }
+    });
+  }
+
 });
