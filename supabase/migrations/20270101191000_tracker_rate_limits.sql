@@ -20,7 +20,7 @@ create or replace function public.consume_tracker_rate_limit(
 returns boolean
 language plpgsql
 security definer
-set search_path = pg_catalog, public, private
+set search_path = pg_catalog
 as $$
 declare
   v_count integer;
