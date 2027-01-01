@@ -70,111 +70,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 4. MOBILE NAVIGATION
-  const sidebar = $("#sidebar");
-  const backdrop = $("#menuBackdrop");
-  const menuToggle = $("#menuToggle");
-  const closeMenuButton = $("#closeMenu");
-
-  const openMenu = () => {
-    if (!sidebar || !backdrop) return;
-
-    sidebar.classList.add("open");
-    backdrop.classList.add("show");
-    document.body.classList.add("menu-open");
-    document.body.classList.remove("sidebar-collapsed");
-
-    if (menuToggle) {
-      menuToggle.setAttribute("aria-expanded", "true");
-    }
-
-    if (closeMenuButton) {
-      closeMenuButton.focus();
-    }
-  };
-
-  const closeMenu = ({ restoreFocus = false } = {}) => {
-    if (sidebar) {
-      sidebar.classList.remove("open");
-    }
-
-    if (backdrop) {
-      backdrop.classList.remove("show");
-    }
-
-    document.body.classList.remove("menu-open");
-
-    if (menuToggle) {
-      menuToggle.setAttribute("aria-expanded", "false");
-
-      if (restoreFocus) {
-        menuToggle.focus();
-      }
-    }
-  };
-
-  if (menuToggle) {
-    menuToggle.setAttribute("aria-expanded", "false");
-
-    menuToggle.addEventListener("click", () => {
-      if (window.matchMedia("(max-width: 800px)").matches) {
-        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-        if (isOpen) closeMenu();
-        else openMenu();
-        return;
-      }
-
-      const collapsed = document.body.classList.toggle("sidebar-collapsed");
-      menuToggle.setAttribute("aria-expanded", String(!collapsed));
-      menuToggle.setAttribute("aria-label", collapsed ? "Show navigation" : "Hide navigation");
-    });
-  }
-
-  if (closeMenuButton) {
-    closeMenuButton.addEventListener("click", () => {
-      closeMenu({ restoreFocus: true });
-    });
-  }
-
-  if (backdrop) {
-    backdrop.addEventListener("click", () => {
-      closeMenu({ restoreFocus: true });
-    });
-  }
-
+  // Contact navigation replays the section's entrance motion.
   $$(".nav-link, .top-nav a, .topbar-cta").forEach((link) => {
     link.addEventListener("click", () => {
-      closeMenu();
-      if (link.getAttribute("href") === "#contact") {
-        const contact = $("#contact");
-        if (contact) {
-          // Keep the section visible even if its scroll-reveal observer has not fired.
-          contact.classList.add("visible", "premium-visible");
-          contact.classList.remove("contact-arrival");
-          // Restart the child animations on every Contact navigation.
-          const animatedParts = $$(".contact-intro, .contact-details", contact);
-          animatedParts.forEach((part) => {
-            part.style.animation = "none";
-          });
-          void contact.offsetWidth;
-          animatedParts.forEach((part, index) => {
-            part.style.animation = `contactArrival .85s cubic-bezier(.2,.8,.2,1) ${index ? "120ms" : "0ms"} both`;
-          });
-          contact.classList.add("contact-arrival");
-        }
-      }
+      if (link.getAttribute("href") !== "#contact") return;
+      const contact = $("#contact");
+      if (!contact) return;
+      contact.classList.add("visible", "premium-visible");
+      contact.classList.remove("contact-arrival");
+      const animatedParts = $$(".contact-intro, .contact-details", contact);
+      animatedParts.forEach((part) => { part.style.animation = "none"; });
+      void contact.offsetWidth;
+      animatedParts.forEach((part, index) => {
+        part.style.animation = `contactArrival .85s cubic-bezier(.2,.8,.2,1) ${index ? "120ms" : "0ms"} both`;
+      });
+      contact.classList.add("contact-arrival");
     });
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      if (window.matchMedia("(max-width: 800px)").matches) {
-        closeMenu({ restoreFocus: true });
-      } else if (document.body.classList.contains("sidebar-collapsed")) {
-        document.body.classList.remove("sidebar-collapsed");
-        menuToggle?.setAttribute("aria-expanded", "true");
-      }
-    }
   });
 
   // 5. ACTIVE SECTION INDICATOR
@@ -412,28 +323,28 @@ document.addEventListener("DOMContentLoaded", () => {
   if (trackerPayBtn) trackerPayBtn.href = trackerPaymentUri;
 
   const closeTrackerModal = () => {
-    if (!trackerModal) return;
-    trackerModal.classList.remove("is-open");
-    trackerModal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("tracker-modal-open");
+    if (trackerModal?.open) trackerModal.close();
   };
 
   if (trackerBuyBtn && trackerModal) {
     trackerBuyBtn.addEventListener("click", () => {
-      trackerModal.classList.add("is-open");
-      trackerModal.setAttribute("aria-hidden", "false");
+      if (trackerModal.open) return;
+      trackerModal.showModal();
       document.body.classList.add("tracker-modal-open");
-      $("#trackerCustomerName")?.focus();
+      trackerOrderForm?.querySelector("input")?.focus();
     });
 
     $$("[data-tracker-close]", trackerModal).forEach((button) => {
       button.addEventListener("click", closeTrackerModal);
     });
 
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && trackerModal.classList.contains("is-open")) {
-        closeTrackerModal();
-      }
+    // Clicking the dialog's empty backdrop area closes it; the native dialog
+    // handles Escape, focus containment and focus restoration.
+    trackerModal.addEventListener("click", (event) => {
+      if (event.target === trackerModal) closeTrackerModal();
+    });
+    trackerModal.addEventListener("close", () => {
+      document.body.classList.remove("tracker-modal-open");
     });
   }
 
