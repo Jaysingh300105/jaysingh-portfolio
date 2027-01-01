@@ -1182,6 +1182,16 @@
           <button class="tracker-submit-btn" type="submit" id="trackerSubmitBtn">Submit payment details <span>→</span></button>
           <p class="tracker-form-status" id="trackerFormStatus" role="status" aria-live="polite"></p>
         </form>
+
+        <div class="tracker-status-divider"><span>ALREADY PLACED AN ORDER?</span></div>
+        <form id="trackerStatusForm" class="tracker-order-form tracker-status-form">
+          <label for="trackerStatusOrderId">Order ID</label>
+          <input id="trackerStatusOrderId" name="order_id" type="text" autocomplete="off" placeholder="Paste your order ID" required />
+          <label for="trackerStatusEmail">Purchase email</label>
+          <input id="trackerStatusEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required />
+          <button class="tracker-submit-btn tracker-status-btn" type="submit" id="trackerStatusSubmitBtn">Check order status <span>→</span></button>
+          <p class="tracker-form-status" id="trackerStatusMessage" role="status" aria-live="polite"></p>
+        </form>
       </section>
     </div>
 
