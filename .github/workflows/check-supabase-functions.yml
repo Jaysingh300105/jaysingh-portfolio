@@ -1,0 +1,30 @@
+name: Check Supabase Edge Functions
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/**"
+      - ".github/workflows/check-supabase-functions.yml"
+  workflow_dispatch:
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Format check
+        run: deno fmt --check supabase/functions
+
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/submit-tracker-order/index.ts
+          deno check supabase/functions/tracker-account/index.ts
+          deno check supabase/functions/download-tracker/index.ts
+          deno check supabase/functions/check-tracker-order/index.ts
